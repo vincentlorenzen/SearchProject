@@ -21,14 +21,19 @@ namespace Indexer;
             TimeSpan used = DateTime.Now - start;
             Console.WriteLine("DONE! used " + used.TotalMilliseconds);
 
-            var all = db.GetAllWords();
-
             Console.WriteLine($"Indexed {db.DocumentCounts} documents");
-            Console.WriteLine($"Number of different words: {all.Count}");
-            int count = 10;
-            Console.WriteLine($"The first {count} is:");
-            foreach (var p in all.Take(count)) {
-                Console.WriteLine("<" + p.Key + ", " + p.Value + ">");
+            Console.WriteLine($"Number of word occurrences indexed: {db.TotalOccurrences}");
+
+            Console.Write("How many words do you want to see? ");
+            int n;
+            while (!int.TryParse(Console.ReadLine(), out n) || n < 0)
+            {
+                Console.Write("Please enter a non-negative integer: ");
+            }
+
+            foreach (var (word, id, freq) in db.GetTopWords(n))
+            {
+                Console.WriteLine($"<{word}, {id}> - {freq}");
             }
         }
 
@@ -39,7 +44,7 @@ namespace Indexer;
             if (input.Equals("1"))
                 return new DatabaseSqlite();
             else if (input.Equals("2"))
-                return new DatabasePostgres();
+                return null;
             Console.WriteLine("Wrong input - try again...");
             return GetDatabase();
         }

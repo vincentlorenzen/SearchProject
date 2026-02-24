@@ -181,5 +181,47 @@ namespace Indexer;
                 return -1;
             }
         }
+        public long TotalOccurrences
+        {
+            get
+            {
+                var cmd = _connection.CreateCommand();
+                cmd.CommandText = "SELECT COUNT(*) FROM Occ;";
+                return (long)cmd.ExecuteScalar();
+            }
+        }
+
+        public List<(string word, int id, long freq)> GetTopWords(int n)
+        {
+            var res = new List<(string word, int id, long freq)>();
+
+            var cmd = _connection.CreateCommand();
+            cmd.CommandText = @"
+        SELECT w.name, w.id, COUNT(*) AS freq
+        FROM Occ o
+        JOIN word w ON w.id = o.wordId
+        GROUP BY o.wordId
+        ORDER BY freq DESC
+        LIMIT @n;
+    ";
+
+            var pN = cmd.CreateParameter();
+            pN.ParameterName = "n";
+            pN.Value = n;
+            cmd.Parameters.Add(pN);
+
+            using (var reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    var word = reader.GetString(0);
+                    var id = reader.GetInt32(1);
+                    var freq = reader.GetInt64(2);
+                    res.Add((word, id, freq));
+                }
+            }
+
+            return res;
+        }
     }
 

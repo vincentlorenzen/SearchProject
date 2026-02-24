@@ -18,4 +18,8 @@ namespace Indexer;
         void InsertAllWords(Dictionary<string, int> words);
 
         void InsertAllOcc(int docId, ISet<int> wordIds);
+        
+        long TotalOccurrences { get; }
+
+        List<(string word, int id, long freq)> GetTopWords(int n);
     }
