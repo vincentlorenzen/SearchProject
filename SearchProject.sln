@@ -16,6 +16,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shared", "Shared\Shared.csp
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SearchApi", "SearchApi\SearchApi.csproj", "{8C7EB6E4-6FC9-4746-B8E6-E9CADF84762D}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SearchWeb", "SearchWeb\SearchWeb.csproj", "{80D3D36B-F241-479C-BE41-A1D6C7FA2795}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -38,6 +40,10 @@ Global
 		{8C7EB6E4-6FC9-4746-B8E6-E9CADF84762D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8C7EB6E4-6FC9-4746-B8E6-E9CADF84762D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8C7EB6E4-6FC9-4746-B8E6-E9CADF84762D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{80D3D36B-F241-479C-BE41-A1D6C7FA2795}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{80D3D36B-F241-479C-BE41-A1D6C7FA2795}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{80D3D36B-F241-479C-BE41-A1D6C7FA2795}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{80D3D36B-F241-479C-BE41-A1D6C7FA2795}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

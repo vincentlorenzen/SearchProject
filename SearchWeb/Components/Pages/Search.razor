@@ -1,0 +1,147 @@
+﻿@page "/search"
+@rendermode InteractiveServer
+
+
+@using Shared.Model
+@inject IHttpClientFactory HttpClientFactory
+
+<h3>Search</h3>
+
+
+<div style="margin-bottom: 1rem;">
+    <input @bind="queryText" placeholder="Enter search terms..." style="width: 300px;" />
+    <button @onclick="DoSearch" style="margin-left: 0.5rem;">Search</button>
+</div>
+
+<div style="margin-bottom: 1rem;">
+    <label>
+        <input type="checkbox" @bind="caseSensitive" />
+        Case sensitive
+    </label>
+
+    <label style="margin-left: 1rem;">
+        <input type="checkbox" @bind="viewTimestamps" />
+        Show timestamps
+    </label>
+
+    <label style="margin-left: 1rem;">
+        Max results:
+        <input type="number" @bind="maxResultsValue" style="width: 80px;" />
+    </label>
+
+    <button @onclick="SetAllResults" style="margin-left: 0.5rem;">All</button>
+
+    <p>Clicks: @clicks</p>
+    <button @onclick="() => clicks++">Test click</button>
+</div>
+
+@if (error != null)
+{
+    <p style="color:red;">@error</p>
+}
+else if (result != null)
+{
+    @if (result.Ignored.Count > 0)
+    {
+        <p><b>Ignored:</b> @string.Join(", ", result.Ignored)</p>
+    }
+
+    <p><b>Documents:</b> @result.NoOfHits. <b>Time:</b> @result.TimeUsed.TotalMilliseconds ms</p>
+
+    <table border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Url</th>
+                <th>Hits</th>
+                <th>Missing</th>
+                @if (viewTimestamps)
+                {
+                    <th>Index time</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                int idx = 1;
+            }
+            @foreach (var doc in result.DocumentHits)
+            {
+                <tr>
+                    <td>@idx</td>
+                    <td>@doc.Document.Url</td>
+                    <td>@doc.NoOfHits</td>
+                    <td>@ArrayAsString(doc.Missing.ToArray())</td>
+                    @if (viewTimestamps)
+                    {
+                        <td>@doc.Document.IdxTime</td>
+                    }
+                </tr>
+                idx++;
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    int clicks = 0;
+    private string queryText = "";
+    private bool caseSensitive = true;
+    private bool viewTimestamps = true;
+
+    // Vi bruger -1 som "all" i UI (simpelt). Sender null til API.
+    private int maxResultsValue = 20;
+
+    private SearchResult? result;
+    private string? error;
+
+    private async Task DoSearch()
+    {
+        error = null;
+        result = null;
+
+        var query = queryText.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (query.Length == 0)
+        {
+            error = "Please enter search terms.";
+            return;
+        }
+
+        int? maxResults = (maxResultsValue <= 0) ? null : maxResultsValue;
+
+        var request = new
+        {
+            Query = query,
+            MaxAmount = maxResults,
+            CaseSensitive = caseSensitive
+        };
+
+        try
+        {
+            var client = HttpClientFactory.CreateClient("SearchApi");
+            var response = await client.PostAsJsonAsync("api/search", request);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var body = await response.Content.ReadAsStringAsync();
+                error = $"API error {(int)response.StatusCode}: {body}";
+                return;
+            }
+
+            result = await response.Content.ReadFromJsonAsync<SearchResult>();
+            if (result == null)
+                error = "No result returned from API.";
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private void SetAllResults()
+    {
+        maxResultsValue = 0; // betyder "all"
+    }
+
+    private string ArrayAsString(string[] s) => s.Length == 0 ? "[]" : $"[{string.Join(',', s)}]";
+}
