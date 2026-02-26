@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Net.Sockets;
 using Shared.Model;
 
 namespace ConsoleSearch;
@@ -18,14 +20,14 @@ namespace ConsoleSearch;
         /* Perform search of documents containing words from query. The result will
          * contain details about amost maxAmount of documents.
          */
-        public SearchResult Search(String[] query, int maxAmount)
+        public SearchResult Search(String[] query, int? maxAmount, bool caseSensitive)
         {
             List<string> ignored;
 
             DateTime start = DateTime.Now;
 
             // Convert words to wordids
-            var wordIds = GetWordIds(query, out ignored);
+            var wordIds = GetWordIds(query, caseSensitive, out ignored);
 
             if (wordIds.Count == 0) // no words present in index
                  return new SearchResult { Query = query, 
@@ -37,10 +39,11 @@ namespace ConsoleSearch;
             // perform the search - get all docIds
             var docIds =  mDatabase.GetDocuments(wordIds);
 
-            // get ids for the first maxAmount             
+            // get ids for the first maxAmount
+            int take = maxAmount.HasValue ? Math.Min(maxAmount.Value, docIds.Count) : docIds.Count;
             var top = new List<int>();
-            foreach (var p in docIds.GetRange(0, Math.Min(maxAmount, docIds.Count)))
-                top.Add(p.docId);
+            for (int i = 0; i < take; i++)
+                top.Add(docIds[i].docId);
 
             // compose the result.
             // all the documentHit
@@ -66,8 +69,7 @@ namespace ConsoleSearch;
         /// Get id's for words in [query]. [outIgnored] contains those word from query that is
         /// not present in any document.
         /// </summary>
-        private List<int> GetWordIds(string[] query, out List<string> outIgnored)
-        {
+        private List<int> GetWordIds(string[] query, bool caseSensitive, out List<string> outIgnored)        {
             if (mWords == null)
                 mWords = mDatabase.GetAllWords();
             var res = new List<int>();
@@ -75,10 +77,24 @@ namespace ConsoleSearch;
 
             foreach (var aWord in query)
             {
-                if (mWords.ContainsKey(aWord))
-                    res.Add(mWords[aWord]);
+                if (caseSensitive)
+                {
+                    if (mWords.ContainsKey(aWord))
+                        res.Add(mWords[aWord]);
+                    else
+                        ignored.Add(aWord);
+                }
                 else
-                    ignored.Add(aWord);
+                {
+                    // case insensitive søgning
+                    var match = mWords.Keys
+                        .FirstOrDefault(w => w.Equals(aWord, StringComparison.OrdinalIgnoreCase));
+
+                    if (match != null)
+                        res.Add(mWords[match]);
+                    else
+                        ignored.Add(aWord);
+                }
             }
             outIgnored = ignored;
             return res;

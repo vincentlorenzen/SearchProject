@@ -4,4 +4,4 @@ public class Config
 {
     // the folder to be indexed - all .txt files in that folder (and subfolders)
     // will be indexed
-    public static string FOLDER = @"/Users/vincentlorenzen/Documents/GitHub/SearchProject/seData/small";}
+    public static string FOLDER = @"C:\Users\vince\SearchProject\seData\medium";}
